@@ -9,6 +9,7 @@ import type {
   UserProfile,
 } from "./types";
 
+const API_BASE = ((import.meta as any).env?.VITE_API_BASE_URL || "").replace(/\/+$/, "");
 const TOKEN_STORAGE_KEY = "twiggy_genie_token";
 
 export function getStoredToken(): string | null {
@@ -54,7 +55,7 @@ async function apiFetch<T>(
     headers["Authorization"] = `Bearer ${authToken}`;
   }
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(`${API_BASE}${path}`, { ...options, headers });
   let data: unknown = {};
   const text = await res.text();
   if (text) {
@@ -260,7 +261,7 @@ export async function streamGenieChat(
   onEvent: (event: ChatStreamEvent) => void
 ): Promise<void> {
   const token = getStoredToken();
-  const res = await fetch("/api/chat/stream", {
+  const res = await fetch(`${API_BASE}/api/chat/stream`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
